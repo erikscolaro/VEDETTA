@@ -880,7 +880,7 @@ def figures(solo: bool = False) -> None:
     from matplotlib.ticker import NullLocator
 
     from tools.distributions import ALPHA, BINS, CUT, TOT, curve
-    from tools.plots import WIDTH, _P, save, use
+    from tools.plots import WIDTH, _P, plain, save, use
     from tools.split import OUT_NAMES
 
     lab_of = {r["immagine"]: r["label"] for r in csv.DictReader(open(WORK / "frame.csv"))}
@@ -945,13 +945,14 @@ def figures(solo: bool = False) -> None:
             ax.set_title(f"({'abcd'[k]}) {CLASS_TXT[lang][c].capitalize()}")
             ax.tick_params(labelbottom=True)
         axs[0, 0].set_yscale("log")
+        axs[0, 0].yaxis.set_major_formatter(plain)
         axs[0, 0].set_ylim(3, max(np.histogram(size["train", c], BINS)[0].max() for c in OUT_NAMES) * 1.5)
         for ax in axs[1]:
             ax.set_xlabel(t["x"])
         for ax in axs[:, 0]:
             ax.set_ylabel(t["y"])
         hs, ls = axs[0, 0].get_legend_handles_labels()
-        f.legend(hs, ls, loc="outside lower center", ncol=4)
+        f.legend(hs, ls, loc="outside lower center", ncol=4 if WIDTH > 6 else 3)  # 4 columns overflow the 5.9 in page
         save(f, fig_dir / "distribution")
         # standard figures of the suite (user, 26/10/2026): share of the boxes per split and class by source,
         # and by context (scenario; weather as a second row when `meteo` is filled in the manifest)

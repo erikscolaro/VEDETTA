@@ -6,7 +6,7 @@ Two figures in docs/figure/ (rationale in README, Rules), with the same
 vertical axis in the 4 plots:
 - it_size_review.{png,pdf}: histogram per class with the instances per band, no ideal curve and no scale lines
   (user, 30/10/2026: the thesis introduces the curve later and no longer shows the per-cell minimum);
-- it_size_scale.png: the same with the Ultralytics scale (s = 0.25 and 0.5) computed exactly, with the ideal curve
+- it_size_scale.{png,pdf}: the same with the Ultralytics scale (s = 0.25 and 0.5) computed exactly, with the ideal curve
   (TOTAL raised per class with SCALE) as a continuous line.
 
     python tools/distributions.py
@@ -24,7 +24,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.common import INPUT, NAMES  # noqa: E402
-from tools.plots import _P, WIDTH, save, use  # noqa: E402
+from tools.plots import _P, WIDTH, plain, save, use  # noqa: E402
 
 OUT = ROOT / "docs" / "figure"
 W, H = 640, 512
@@ -135,8 +135,9 @@ def _labels(f, axs, y: str) -> None:
         ax.set_xlabel("Lato della box √(w·h) [px]")
     for ax in axs[:, 0]:
         ax.set_ylabel(y)
+    axs[0, 0].yaxis.set_major_formatter(plain)  # sharey
     hs, ls = axs[0, 0].get_legend_handles_labels()
-    f.legend(hs, ls, loc="outside lower center", ncol=len(hs))
+    f.legend(hs, ls, loc="outside lower center", ncol=len(hs) if WIDTH > 6 else 3)  # one row overflows 5.9 in
 
 
 def fig_current(size: dict, plt) -> Path:
@@ -154,7 +155,7 @@ def fig_current(size: dict, plt) -> Path:
             ax.axvline(e, color="0.55", lw=.5, ls="--")
         for j, (a, b) in enumerate(BANDS):
             n = int(((x >= a) & (x < b)).sum())
-            ax.text(np.sqrt(a * min(b, 300)), top * (.97 if j % 2 == 0 else .88), f"{n:,}".replace(",", "."),
+            ax.text(np.sqrt(a * min(b, 300)), top * (.97 if j % 2 == 0 else .88), f"{n:,}".replace(",", "\u2009"),
                     ha="center", va="top", fontsize=7, color="0.2")
     axs[0, 0].set_ylim(0, top)
     _labels(f, axs, "Istanze per intervallo")
@@ -178,7 +179,7 @@ def fig_scale(size: dict, plt) -> Path:
         ymax = max(ymax, hi.max())
     axs[0, 0].set_ylim(0, ymax * 1.1)  # sharey: same axis for all 4
     _labels(f, axs, "Istanze attese per epoca")
-    return save(f, OUT / "size_scale", pdf=False)
+    return save(f, OUT / "size_scale")
 
 
 def main() -> int:

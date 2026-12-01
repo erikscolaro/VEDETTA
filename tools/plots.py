@@ -14,6 +14,7 @@ of the thesis, even when a plot lacks fp16 or fp32.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 STYLE = Path(__file__).with_name("plots.mplstyle")
@@ -24,7 +25,7 @@ _LOCALE = "C"
 
 #: full width of a two-column page (figure*, 7.16 in as IEEE): the thesis and the papers are on two columns (user,
 #: 26/10/2026); COLUMN for a figure inside one column
-WIDTH = 7.16
+WIDTH = float(os.environ.get("FIG_WIDTH", 7.16))  # FIG_WIDTH=5.9: the thesis, one column (\textwidth), printed 1:1
 COLUMN = 3.5
 # palette slots in plots.mplstyle
 _P = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
@@ -41,6 +42,12 @@ COLORS = {
     # board
     "wks4_rtx6000": _P[0], "jetson_orin": _P[2], "rpi5": _P[1], "rpi5_axelera": _P[6],
 }
+
+
+def plain(v, _=None) -> str:
+    """Tick label in plain digits, for count axes and log axes: thin space between thousands and decimal comma (as the
+    thesis text; the locale would give "1.200"), and no mathtext 10^n, whose exponent is 70% of the font size."""
+    return f"{v:,.10f}".rstrip("0").rstrip(".").replace(",", "\u2009").replace(".", ",")
 
 
 def use(lang: str = "en") -> None:

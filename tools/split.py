@@ -227,7 +227,7 @@ def similarity_all(by_group: bool = False, lo: float = -0.2, bins: int = 240, bl
     import matplotlib.pyplot as plt
     import torch
 
-    from tools.plots import WIDTH, _P, save, use
+    from tools.plots import WIDTH, _P, plain, save, use
 
     out = INTERMEDIATE / "9_split"
     rows = list(csv.DictReader(open(out / "frame.csv")))
@@ -314,7 +314,7 @@ def similarity_all(by_group: bool = False, lo: float = -0.2, bins: int = 240, bl
         ticks = [(a + b) / 2 for a, b in zip(starts, starts[1:])]
         pretty = {"svanstrom": "Svanström", "dvids": "DVIDS", "anti_uav": "Anti-UAV", "fred": "FRED", "fbd_sv": "FBD-SV",
                   "openimages": "Open Images"}
-        sep = "." if lang == "it" else ","
+        sep = "\u2009" if lang == "it" else ","  # thin space, as the thesis text
         ax.set_yticks(ticks, [f"{pretty.get(x, x)} ({nsrc[x]:,})".replace(",", sep) for x in names])
         ax.set_xticks([])
         ax.tick_params(length=0)
@@ -347,6 +347,7 @@ def similarity_all(by_group: bool = False, lo: float = -0.2, bins: int = 240, bl
             ax3.set_yscale("log")
             ax3.set_ylim(.5, 3e6)
             ax3.set_yticks([1, 1e2, 1e4, 1e6])
+            ax3.yaxis.set_major_formatter(plain)
             ax3.yaxis.set_minor_locator(plt.NullLocator())
             ax3.set_xlim(.85, 1)
             ax3.set_xticks([.85, .9, .95, 1])
@@ -769,7 +770,7 @@ def _leakage_plot(out: Path, block: int = 2048, lang: str = "it", table: bool = 
     import matplotlib.pyplot as plt
     import torch
 
-    from tools.plots import WIDTH, _P, save, use
+    from tools.plots import WIDTH, _P, plain, save, use
 
     if data is not None:  # (embeddings, group ids, clip ids, splits) of another dataset (tools/dataset.py)
         e, g, c, sp = data
@@ -842,6 +843,7 @@ def _leakage_plot(out: Path, block: int = 2048, lang: str = "it", table: bool = 
         a2.plot(x, tail[k], color=col, label=lab)
     a2.axvline(.95, color="0.4", lw=.7)
     a2.set_yscale("log")
+    a2.yaxis.set_major_formatter(plain)
     a2.set_xlim(.5, .999)
     a2.set_ylim(1e-4, 1.3)
     a2.set_xlabel(T["xthr"])  # two lines like (a), aligned axes
@@ -923,16 +925,15 @@ def _threshold_plot(dst: Path, lang: str = "it") -> None:
         a2.text((lo + hi) / 2, 1.13, name, ha="center", va="top", fontsize=7, color="0.25")
     a2.plot(x, [k / n for k, n in zip(k_, rev)], color=_P[0], lw=1, zorder=2)
     a2.scatter(x, [k / n for k, n in zip(k_, rev)], s=18, color=_P[0], zorder=4)
-    for i in x:  # the last point is at 100%, under the zone name: its label goes to the left, below
+    for i in x:  # labels above-left of the points (the line comes from below-left); the last one, at 100%, at its height
         last = i == x[-1]
-        a2.text(i + (-.09 if last else .09), k_[i] / rev[i] + (-.05 if last else .03), f"{k_[i]}/{rev[i]}", fontsize=7,
-                va="top" if last else "bottom", ha="right" if last else "left")
+        a2.text(i - .09, k_[i] / rev[i] + (0 if last else .03), f"{k_[i]}/{rev[i]}", fontsize=7,
+                va="center" if last else "bottom", ha="right")
     a2.set_ylim(-.04, 1.16)
     a2.set_xlim(-.5, len(bands) - .5)
     a2.set_ylabel("Quota di doppioni" if it else "Share of duplicates")
     a2.set_yticks([0, .25, .5, .75, 1], ["0", "25%", "50%", "75%", "100%"])
     a2.grid(axis="x", visible=False)
-    a2.set_title("Doppioni fra le coppie riviste" if it else "Duplicates among the reviewed pairs", loc="left")
     lab = [f"{lo:.2f}–{hi:.2f}" if hi < 1 else "≥ 0.95" for lo, hi in bands]
     a2.set_xticks(x, [v.replace(".", ",") for v in lab] if it else lab)
     a2.set_xlabel("Somiglianza massima fra due sessioni (DINOv2)" if it else
