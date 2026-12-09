@@ -28,8 +28,8 @@ _LOCALE = "C"
 WIDTH = float(os.environ.get("FIG_WIDTH", 7.16))  # FIG_WIDTH=5.9: the thesis, one column (\textwidth), printed 1:1
 COLUMN = 3.5
 # palette slots in plots.mplstyle
-_P = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-      "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
+_P = ["#257de0", "#f47230", "#00b894", "#f2a600",
+      "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 COLORS = {
     # split
     "train": _P[0], "val": _P[1], "test": _P[2], "calib": _P[3],

@@ -120,7 +120,7 @@ def _axes(ax, k: int, c: str) -> None:
     8 px cut in grey (user, 30/10/2026), ticks on the powers of 2."""
     from matplotlib.ticker import NullLocator
 
-    ax.axvspan(4, 8, color="0.93", lw=0, zorder=0, label="Escluse (< 8 px)")
+    ax.axvspan(4, 8, color="0.93", lw=0, zorder=0, label="Escluse")
     ax.set_xscale("log")
     ax.set_xlim(4, 512)
     ticks = [4, 8, 16, 32, 64, 128, 256, 512]
@@ -132,12 +132,11 @@ def _axes(ax, k: int, c: str) -> None:
 
 def _labels(f, axs, y: str) -> None:
     for ax in axs[1]:
-        ax.set_xlabel("Lato della box √(w·h) [px]")
-    for ax in axs[:, 0]:
-        ax.set_ylabel(y)
+        ax.set_xlabel("Lato √(w·h) della box (px)")
+    f.supylabel(y, fontsize=8)  # once for both rows: at 5.8 in the label is longer than one row
     axs[0, 0].yaxis.set_major_formatter(plain)  # sharey
     hs, ls = axs[0, 0].get_legend_handles_labels()
-    f.legend(hs, ls, loc="outside lower center", ncol=len(hs) if WIDTH > 6 else 3)  # one row overflows 5.9 in
+    f.legend(hs, ls, loc="outside lower center", ncol=len(hs))  # short names: one row also at 5.8 in
 
 
 def fig_current(size: dict, plt) -> Path:
@@ -164,18 +163,19 @@ def fig_current(size: dict, plt) -> Path:
 
 def fig_scale(size: dict, plt) -> Path:
     """The same sizes with the Ultralytics scale augmentation (s = 0.25 and 0.5, uniform in ±s), computed exactly."""
-    f, axs = plt.subplots(2, 2, figsize=(WIDTH, 4.6), sharex=True, sharey=True)
-    scales = [(0, _P[0], "Senza scale"), (.25, _P[1], "Scale 0,25 (×0,75–1,25)"), (.5, _P[2], "Scale 0,5 (×0,5–1,5)")]
+    f, axs = plt.subplots(2, 2, figsize=(WIDTH, 3.4 if WIDTH < 6 else 4.6), sharex=True, sharey=True)
+    # qualitative names (the caption gives s = 0,25 and 0,5); dashes as second signal besides the colour
+    scales = [(0, _P[0], "Senza scale", "-"), (.25, _P[1], "Scale debole", "-"), (.5, _P[2], "Scale forte", "--")]
     ymax = 0
     for k, (ax, c) in enumerate(zip(axs.flat, ORDER)):
         x = size[c]
         _axes(ax, k, c)
-        for s, col, lab in scales:
+        for s, col, lab, ls in scales:
             h = expected(x, s, BINS)
-            ax.stairs(h, BINS, color=col, lw=0 if s == 0 else 1.2, label=lab, fill=s == 0, alpha=.35 if s == 0 else 1)
+            ax.stairs(h, BINS, color=col, lw=0 if s == 0 else 1.3, ls=ls, label=lab, fill=s == 0, alpha=.35 if s == 0 else 1)
             ymax = max(ymax, h.max())
         sc, hi = curve(TOT[c], ALPHA[c], CUT[c])
-        ax.plot(sc, hi, color="0.1", lw=1, label="Ideale (alzata per classe)")
+        ax.plot(sc, hi, color="#191919", lw=1.3, ls=":", label="Ideale")
         ymax = max(ymax, hi.max())
     axs[0, 0].set_ylim(0, ymax * 1.1)  # sharey: same axis for all 4
     _labels(f, axs, "Istanze attese per epoca")
