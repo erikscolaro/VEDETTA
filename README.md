@@ -316,7 +316,7 @@ Fissate prima di toccare i dati e aggiornate con le decisioni prese durante la c
 | Clouds-1500, Mendeley Data 2023 | background | CC BY 4.0 | [Mendeley](https://data.mendeley.com/datasets/2khchjbgzr/2) |
 | SkyFinder, Mihail et al., WACV 2016 (copia di Nice e Wijnands 2019) | background | CC BY 4.0 | [Zenodo 2562396](https://zenodo.org/records/2562396) |
 
-Licenze verificate dall'autore il 06/11/2026. Il dataset è su Hugging Face, [`Einrich99/vedetta`](https://huggingface.co/datasets/Einrich99/vedetta), con licenza CC BY 4.0; ogni immagine mantiene la licenza della sua fonte.
+Licenze verificate dall'autore il 06/11/2026. Il dataset è nella release [`v1.0`](https://github.com/erikscolaro/VEDETTA/releases/tag/v1.0) di questa repo (`vedetta-v1.0.tar.gz`, con checksum SHA-256), con licenza CC BY 4.0; ogni immagine mantiene la licenza della sua fonte.
 
 Attribuzione:
 - citare gli articoli delle fonti;
@@ -540,7 +540,7 @@ data/
 
 Di `input/` e `intermediate/` sono in git solo le scelte degli operatori, le liste e i log (file sotto 5 MB) e le
 label riviste in CVAT (`manuale.tar.gz` per fonte); i dati grezzi si riscaricano con i passi di download. `output/`
-va su Hugging Face, in una repo dataset privata.
+è nella release `v1.0` su GitHub, come archivio `vedetta-v1.0.tar.gz`.
 
 ### Svanström: `tools/svanstrom.py`
 
